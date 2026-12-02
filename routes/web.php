@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/hotels', [FrontHotelController::class, 'index'])->name('hotels.index');
 Route::get('/hotels/{hotel:slug}', [FrontHotelController::class, 'show'])->name('hotels.show');
+Route::view('/contact', 'front.contact')->name('contact');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn () => auth()->user()->isAdmin()

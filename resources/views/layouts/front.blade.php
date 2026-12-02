@@ -23,6 +23,14 @@
             </a>
 
             <nav class="hidden md:flex items-center gap-1 ml-4 flex-1 max-w-[500px]" aria-label="Main navigation">
+                <a href="{{ route('home') }}"
+                   wire:navigate
+                   class="rounded-control px-3 py-2 text-sm font-semibold transition-colors
+                          {{ request()->routeIs('home')
+                              ? 'bg-brand-50 text-brand-700'
+                              : 'hover:bg-surface' }}">
+                    Home
+                </a>
                 <a href="{{ route('hotels.index') }}"
                    wire:navigate
                    class="rounded-control px-3 py-2 text-sm font-semibold transition-colors
@@ -41,6 +49,14 @@
                         My bookings
                     </a>
                 @endauth
+                <a href="{{ route('contact') }}"
+                   wire:navigate
+                   class="rounded-control px-3 py-2 text-sm font-semibold transition-colors
+                          {{ request()->routeIs('contact')
+                              ? 'bg-brand-50 text-brand-700'
+                              : 'hover:bg-surface' }}">
+                    Contact
+                </a>
             </nav>
 
             <div class="flex items-center gap-2 ml-auto">
@@ -136,6 +152,12 @@
              aria-modal="true"
              aria-label="Mobile menu">
             <nav class="px-4 py-4 space-y-2">
+                <a href="{{ route('home') }}"
+                   wire:navigate
+                   @click="mobileMenu = false"
+                   class="block rounded-control px-3 py-2 text-base font-semibold text-ink hover:bg-surface">
+                    Home
+                </a>
                 <a href="{{ route('hotels.index') }}"
                    wire:navigate
                    @click="mobileMenu = false"
@@ -186,6 +208,12 @@
                         Register
                     </a>
                 @endauth
+                <a href="{{ route('contact') }}"
+                   wire:navigate
+                   @click="mobileMenu = false"
+                   class="block rounded-control px-3 py-2 text-base font-semibold text-ink hover:bg-surface">
+                    Contact
+                </a>
             </nav>
         </div>
     </header>
