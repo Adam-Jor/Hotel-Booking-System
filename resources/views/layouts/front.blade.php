@@ -19,6 +19,9 @@
 <body class="font-sans text-ink antialiased">
     <header x-data="{ mobileMenu: false, accountMenu: false }"
             class="relative z-40 sticky top-0 border-b border-line bg-white/95 text-ink backdrop-blur-sm">
+        @auth
+            @php($myPendingBookings = \App\Models\Booking::where('id_user', auth()->id())->whereIn('status', ['pending', 'draft'])->count())
+        @endauth
         <div class="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-4 sm:px-6">
             <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-1.5 text-xl font-extrabold tracking-tight flex-shrink-0">
                 <span class="text-brand-600">nusa</span><span class="text-ink">stay</span>
@@ -50,6 +53,9 @@
                                   ? 'bg-brand-50 text-brand-700'
                                   : 'hover:bg-surface' }}">
                         My bookings
+                        @if (($myPendingBookings ?? 0) > 0)
+                            <span class="ml-1 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-bold text-accent">{{ $myPendingBookings }}</span>
+                        @endif
                     </a>
                 @endauth
                 <a href="{{ route('contact') }}"
@@ -173,6 +179,9 @@
                        @click="mobileMenu = false"
                        class="block rounded-control px-3 py-2 text-base font-semibold text-ink hover:bg-surface">
                         My bookings
+                        @if (($myPendingBookings ?? 0) > 0)
+                            <span class="ml-1 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-bold text-accent">{{ $myPendingBookings }}</span>
+                        @endif
                     </a>
                     <a href="{{ route('profile') }}"
                        wire:navigate
