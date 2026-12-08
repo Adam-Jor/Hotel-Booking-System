@@ -29,6 +29,10 @@
             </div>
 
             <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5 text-sm">
+                @php
+                    $pendingBookings = \App\Models\Booking::where('status', 'pending')->count();
+                    $pendingPayments = \App\Models\Payment::where('status', 'pending')->count();
+                @endphp
                 <div>
                     <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-muted">Overview</p>
                     <a href="{{ route('admin.dashboard') }}" wire:navigate class="flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold {{ request()->routeIs('admin.dashboard') ? 'bg-brand-50 text-brand-700' : 'text-ink hover:bg-surface' }}">
@@ -36,9 +40,21 @@
                     </a>
                     <a href="{{ route('admin.bookings.index') }}" wire:navigate class="flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold {{ request()->routeIs('admin.bookings.*') ? 'bg-brand-50 text-brand-700' : 'text-ink hover:bg-surface' }}">
                         <x-icon name="calendar" class="h-4 w-4" /> Bookings
+                        @if ($pendingBookings > 0)
+                            <span class="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">{{ $pendingBookings }}</span>
+                        @endif
                     </a>
                     <a href="{{ route('admin.payments.index') }}" wire:navigate class="flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold {{ request()->routeIs('admin.payments.*') ? 'bg-brand-50 text-brand-700' : 'text-ink hover:bg-surface' }}">
                         <x-icon name="credit-card" class="h-4 w-4" /> Payments
+                        @if ($pendingPayments > 0)
+                            <span class="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">{{ $pendingPayments }}</span>
+                        @endif
+                    </a>
+                    <a href="{{ route('admin.reviews.index') }}" wire:navigate class="flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold {{ request()->routeIs('admin.reviews.*') ? 'bg-brand-50 text-brand-700' : 'text-ink hover:bg-surface' }}">
+                        <x-icon name="star" class="h-4 w-4" /> Reviews
+                    </a>
+                    <a href="{{ route('admin.whatsapp-logs.index') }}" wire:navigate class="flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold {{ request()->routeIs('admin.whatsapp-logs.*') ? 'bg-brand-50 text-brand-700' : 'text-ink hover:bg-surface' }}">
+                        <x-icon name="message-circle" class="h-4 w-4" /> WhatsApp log
                     </a>
                 </div>
                 <div>

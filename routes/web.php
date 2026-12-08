@@ -4,9 +4,11 @@ use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HotelController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\RoomTypeController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WhatsappLogController;
 use App\Http\Controllers\Front\CheckoutController;
 use App\Http\Controllers\Front\FrontHotelController;
 use App\Http\Controllers\Front\HomeController;
@@ -42,6 +44,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::post('/bookings/{booking}/whatsapp', [BookingController::class, 'resendWhatsapp'])->name('bookings.whatsapp');
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+    Route::get('/whatsapp-logs', [WhatsappLogController::class, 'index'])->name('whatsapp-logs.index');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
 });
 
