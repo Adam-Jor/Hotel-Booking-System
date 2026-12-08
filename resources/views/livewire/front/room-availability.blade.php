@@ -24,6 +24,64 @@
         <p class="mt-2 text-xs text-muted" wire:loading>Checking availability…</p>
     </div>
 
+    @php
+        $calStart = $calendar['start'];
+        $calDays = $calendar['days'];
+        $capacity = $calendar['capacity'];
+        $blanks = $calStart->dayOfWeekIso - 1;
+        $today = now()->startOfDay();
+        $weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    @endphp
+    <div class="rounded-card border border-line bg-white p-4">
+        <div class="flex items-center justify-between">
+            <p class="text-sm font-bold">Availability · {{ $calStart->translatedFormat('F Y') }}</p>
+            <div class="flex items-center gap-1">
+                <button type="button" wire:click="changeMonth(-1)" class="rounded-control p-1.5 text-muted hover:bg-surface disabled:opacity-40"
+                        @disabled($calStart->isSameMonth($today)) aria-label="Previous month">
+                    <x-icon name="chevron-down" class="h-4 w-4 rotate-90" />
+                </button>
+                <button type="button" wire:click="changeMonth(1)" class="rounded-control p-1.5 text-muted hover:bg-surface" aria-label="Next month">
+                    <x-icon name="chevron-down" class="h-4 w-4 -rotate-90" />
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-muted">
+            @foreach ($weekdays as $label)
+                <span class="py-1">{{ $label }}</span>
+            @endforeach
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-xs">
+            @for ($i = 0; $i < $blanks; $i++)
+                <span></span>
+            @endfor
+            @foreach ($calDays as $date => $free)
+                @php($day = \Illuminate\Support\Carbon::parse($date))
+                @php($past = $day->lt($today))
+                @php($full = ! $past && $free === 0)
+                @php($selected = $date === $check_in)
+                <button type="button"
+                        wire:click="pickDay('{{ $date }}')"
+                        @disabled($past || $full)
+                        title="{{ $past ? 'Past date' : ($full ? 'Fully booked' : $free.' of '.$capacity.' rooms free') }}"
+                        class="flex h-9 items-center justify-center rounded-control border text-[11px] font-semibold transition-colors
+                            {{ $selected ? 'border-brand-600 bg-brand-600 text-white' :
+                                ($past ? 'cursor-not-allowed border-transparent text-line' :
+                                    ($full ? 'cursor-not-allowed border-red-100 bg-red-50 text-red-400' :
+                                        'border-line hover:border-brand-300 hover:bg-brand-50 '.($free < $capacity ? 'text-amber-700' : 'text-emerald-700'))) }}">
+                    {{ $day->day }}
+                </button>
+            @endforeach
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-muted">
+            <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> All rooms free</span>
+            <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-amber-400"></span> Almost full</span>
+            <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-red-400"></span> Fully booked</span>
+            <span class="ml-auto">Tap a date to start a new search.</span>
+        </div>
+    </div>
+
     @if ($rooms->isEmpty())
         <div class="rounded-card border border-line bg-white p-8 text-center">
             <p class="text-base font-bold">No rooms left for these dates</p>
