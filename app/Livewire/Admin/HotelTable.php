@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\Hotel;
 use App\Services\ImageService;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -11,6 +12,7 @@ use Livewire\WithPagination;
 class HotelTable extends Component
 {
     use WithFileUploads, WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public string $sortBy = 'name';
@@ -34,6 +36,10 @@ class HotelTable extends Component
 
     public function sort(string $column): void
     {
+        if (! in_array($column, ['name', 'city', 'star_rating', 'status', 'created_at'], true)) {
+            return;
+        }
+
         if ($this->sortBy === $column) {
             $this->sortDir = $this->sortDir === 'asc' ? 'desc' : 'asc';
         } else {
@@ -112,12 +118,15 @@ class HotelTable extends Component
 
     public function render()
     {
+        $sortBy = in_array($this->sortBy, ['name', 'city', 'star_rating', 'status', 'created_at'], true) ? $this->sortBy : 'name';
+        $sortDir = $this->sortDir === 'desc' ? 'desc' : 'asc';
+
         $hotels = Hotel::withCount('rooms')
             ->where('archived', 0)
             ->when($this->search, fn ($q) => $q->where(function ($q) {
                 $q->where('name', 'like', "%{$this->search}%")->orWhere('city', 'like', "%{$this->search}%");
             }))
-            ->orderBy($this->sortBy, $this->sortDir)
+            ->orderBy($sortBy, $sortDir)
             ->paginate(10);
 
         return view('livewire.admin.hotel-table', compact('hotels'));

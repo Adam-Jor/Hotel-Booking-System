@@ -3,12 +3,14 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Review;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class ReviewTable extends Component
 {
     use WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public string $visibility = '';

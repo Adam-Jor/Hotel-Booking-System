@@ -6,6 +6,7 @@ use App\Models\Hotel;
 use App\Models\Room;
 use App\Models\RoomType;
 use App\Services\ImageService;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -13,6 +14,7 @@ use Livewire\WithPagination;
 class RoomTable extends Component
 {
     use WithFileUploads, WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public string $statusFilter = '';

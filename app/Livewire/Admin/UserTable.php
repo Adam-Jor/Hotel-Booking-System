@@ -4,12 +4,14 @@ namespace App\Livewire\Admin;
 
 use App\Models\User;
 use Illuminate\Validation\Rule;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class UserTable extends Component
 {
     use WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public string $role = '';

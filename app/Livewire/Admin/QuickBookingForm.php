@@ -8,10 +8,13 @@ use App\Models\Room;
 use App\Models\User;
 use App\Services\BookingService;
 use Illuminate\Support\Carbon;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 
 class QuickBookingForm extends Component
 {
+    use AuthorizesAdmin;
+
     public string $customer_name = '';
     public ?int $hotel_id = null;
     public ?int $room_id = null;
@@ -37,15 +40,16 @@ class QuickBookingForm extends Component
         $room = Room::where('id_hotel', $this->hotel_id)->findOrFail($this->room_id);
         $nights = Carbon::parse($this->check_in)->diffInDays(Carbon::parse($this->check_out));
 
-        $user = User::where('role', 'customer')->first()
-            ?? User::create([
-                'name' => $this->customer_name,
-                'username' => 'walkin'.time(),
-                'email' => 'walkin'.time().'@hotel.test',
-                'password' => bcrypt('password'),
+        $user = User::firstOrCreate(
+            ['email' => 'walkin@nusastay.local'],
+            [
+                'name' => 'Walk-in guest',
+                'username' => 'walkin',
+                'password' => \Illuminate\Support\Str::random(40),
                 'role' => 'customer',
-                'status' => 1,
-            ]);
+                'status' => 0,
+            ]
+        );
 
         Booking::create([
             'booking_code' => $bookings->nextCode(),

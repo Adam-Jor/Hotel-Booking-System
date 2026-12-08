@@ -4,6 +4,7 @@ namespace App\Livewire\Front;
 
 use App\Mail\ContactMessageMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 
 class ContactForm extends Component
@@ -19,9 +20,9 @@ class ContactForm extends Component
     protected function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', 'not_regex:/[\r\n]/'],
             'email' => ['required', 'email', 'max:180'],
-            'subject' => ['required', 'string', 'max:150'],
+            'subject' => ['required', 'string', 'max:150', 'not_regex:/[\r\n]/'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
         ];
     }
@@ -35,6 +36,16 @@ class ContactForm extends Component
         }
 
         $this->validate();
+
+        $throttleKey = 'contact:'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $this->addError('message', 'Too many messages from this network. Try again in a minute.');
+
+            return;
+        }
+
+        RateLimiter::hit($throttleKey, 60);
 
         Mail::to(config('mail.from.address'))->send(new ContactMessageMail(
             $this->name,

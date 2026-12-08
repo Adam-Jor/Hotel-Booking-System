@@ -3,12 +3,14 @@
 namespace App\Livewire\Admin;
 
 use App\Models\WhatsappLog;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class WhatsappLogTable extends Component
 {
     use WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public string $status = '';

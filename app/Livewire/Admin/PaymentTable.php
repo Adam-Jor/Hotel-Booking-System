@@ -4,12 +4,14 @@ namespace App\Livewire\Admin;
 
 use App\Models\Payment;
 use App\Services\PaymentService;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class PaymentTable extends Component
 {
     use WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public string $status = '';

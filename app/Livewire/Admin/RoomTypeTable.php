@@ -4,12 +4,14 @@ namespace App\Livewire\Admin;
 
 use App\Models\RoomType;
 use Illuminate\Support\Str;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class RoomTypeTable extends Component
 {
     use WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public bool $showModal = false;

@@ -6,12 +6,14 @@ use App\Jobs\SendWhatsappNotification;
 use App\Models\Booking;
 use App\Services\BookingService;
 use App\Services\PaymentService;
+use App\Livewire\Concerns\AuthorizesAdmin;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class BookingTable extends Component
 {
     use WithPagination;
+    use AuthorizesAdmin;
 
     public string $search = '';
     public string $status = '';

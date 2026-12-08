@@ -9,13 +9,16 @@ use App\Models\Room;
 use App\Services\BookingService;
 use App\Services\PaymentService;
 use Illuminate\Support\Carbon;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class CheckoutWizard extends Component
 {
     use WithFileUploads;
 
+    #[Locked]
     public Room $room;
     public int $step = 1;
 
@@ -28,7 +31,10 @@ class CheckoutWizard extends Component
     public string $notes = '';
     public string $payment_method = 'bank_transfer';
 
+    #[Locked]
     public ?Booking $booking = null;
+
+    #[Locked]
     public ?Payment $payment = null;
     public $proof;
 
@@ -98,25 +104,37 @@ class CheckoutWizard extends Component
 
     public function pay(BookingService $bookings): void
     {
-        $this->validate([
+        $data = $this->validate([
+            'check_in' => ['required', 'date', 'after_or_equal:today'],
+            'check_out' => ['required', 'date', 'after:check_in'],
+            'guests' => ['required', 'integer', 'min:1', 'max:'.$this->room->roomType->capacity],
+            'customer_name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'regex:/^62[0-9]{8,13}$/'],
+            'notes' => ['nullable', 'string', 'max:500'],
             'payment_method' => ['required', 'in:bank_transfer,ewallet_sim'],
         ]);
+
+        if ($this->nights() > (int) config('booking.max_nights', 30)) {
+            $this->addError('check_out', 'Maximum stay is 30 nights.');
+
+            return;
+        }
 
         try {
             $booking = $bookings->createPending([
                 'id_room' => $this->room->id,
-                'check_in' => $this->check_in,
-                'check_out' => $this->check_out,
-                'guest_count' => $this->guests,
-                'customer_name' => $this->customer_name,
-                'notes' => $this->notes ?: null,
-            ], auth()->user(), $this->payment_method);
+                'check_in' => $data['check_in'],
+                'check_out' => $data['check_out'],
+                'guest_count' => $data['guests'],
+                'customer_name' => $data['customer_name'],
+                'notes' => $data['notes'] ?: null,
+            ], auth()->user(), $data['payment_method']);
 
             $this->booking = $booking;
             $this->payment = $booking->payments->first();
             $this->step = 4;
 
-            if ($this->payment_method === 'ewallet_sim') {
+            if ($data['payment_method'] === 'ewallet_sim') {
                 app(PaymentService::class)->payWithEwallet($this->payment);
                 $this->refreshBooking();
             }
@@ -132,10 +150,12 @@ class CheckoutWizard extends Component
         ]);
 
         try {
-            $payments->attachProof($this->payment, $this->proof);
+            $payments->attachProof($this->ownedPayment(), $this->proof);
             $this->proof = null;
             $this->refreshBooking();
             $this->dispatch('toast', message: 'Payment proof uploaded. The hotel will verify it shortly.');
+        } catch (HttpException $e) {
+            throw $e;
         } catch (\RuntimeException $e) {
             $this->addError('proof', $e->getMessage());
         }
@@ -144,11 +164,29 @@ class CheckoutWizard extends Component
     public function payNow(PaymentService $payments): void
     {
         try {
-            $payments->payWithEwallet($this->payment);
+            $payments->payWithEwallet($this->ownedPayment());
             $this->refreshBooking();
+        } catch (HttpException $e) {
+            throw $e;
         } catch (\RuntimeException $e) {
             $this->addError('booking', $e->getMessage());
         }
+    }
+
+    /**
+     * Never trust the hydrated payment model: confirm it belongs to the signed-in guest.
+     */
+    private function ownedPayment(): Payment
+    {
+        $payment = $this->payment;
+
+        abort_unless(
+            $payment && $payment->booking?->id_user === auth()->id(),
+            403,
+            'This payment does not belong to your account.'
+        );
+
+        return $payment;
     }
 
     private function refreshBooking(): void
