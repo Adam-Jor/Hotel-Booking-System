@@ -29,6 +29,7 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
 - **Autocomplete kota** dengan pencarian langsung.
 - **Detail hotel** dengan galeri gambar, fasilitas, dan daftar kamar.
 - **Ketersediaan kamar real-time** — hanya kamar yang benar-benar kosong pada rentang tanggal yang tampil.
+- **Kalender ketersediaan bulanan** di halaman hotel — klik tanggal langsung mengisi check-in/check-out, harga & kalender ikut diperbarui.
 - **Checkout 3 langkah** dengan ringkasan harga transparan.
 - **Hold kamar 60 menit** — booking kedaluwarsa otomatis jika belum dibayar.
 - **Metode pembayaran:**
@@ -41,6 +42,10 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
 - **Review & rating** setelah masa inap selesai (`completed`).
 - **Notifikasi WhatsApp** otomatis (via Fonnte) untuk status booking.
 - **Riwayat pesanan** dan halaman profil.
+- **Timeline status booking** — visual alur `dibuat → pembayaran → inap → selesai` di halaman pesanan.
+- **Badge pesanan aktif** di navigasi (jumlah booking `pending`/`draft`).
+- **Form kontak** dengan proteksi anti-spam (honeypot + rate limit).
+- **Halaman error kustom** untuk 403, 404, dan 500.
 - **Show/hide password** pada login & register.
 
 ### Sisi Admin
@@ -49,20 +54,26 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
 - **Grafik pendapatan** (Chart.js):
   - Bar chart: rentang 3/6/9/12 bulan.
   - Line chart: pendapatan harian per bulan.
-  - Export CSV.
+  - Filter tahun dan bulan.
+  - Export Excel (`.xlsx`) siap dibuka rapi: header berformat, number format ribuan, header dibekukan, baris total, dan judul periode.
 - **CRUD hotel**, tipe kamar, kamar, fasilitas, dan galeri gambar.
 - **Kelola booking**: ubah status (`pending` → `paid` → `completed` / `cancelled`), quick booking.
 - **Verifikasi pembayaran**: approve/reject dengan alasan, preview bukti transfer.
+- **Moderasi review**: sembunyikan/tampilkan review yang tampil di halaman hotel.
+- **Log notifikasi WhatsApp**: riwayat pesan terkirim/gagal dengan filter status.
 - **Kelola user** (customer & admin).
 - **Kirim ulang notifikasi WhatsApp** manual.
-- **Soft delete / arsip** data (`archived`) tanpa menghapus permanen.
+- **Badge pending** di sidebar admin (booking, pembayaran, review).
+- **Soft delete / arsip** data (`archived`) tanpa menghapus permanen, via global scope.
 
 ### Teknis
 
 - Tabel berprefix `tbl_` (mis. `tbl_hotels`, `tbl_bookings`).
 - Role-based access (`admin` / `customer`).
+- Locale Indonesia (`id`) — nama bulan & tanggal memakai `translatedFormat`.
 - Toast notification terpusat untuk feedback aksi.
 - Layout mobile-first dengan navigasi overlay.
+- Antarmuka berbahasa Indonesia dan responsif (mobile & desktop).
 - Scheduler otomatis: expire booking, complete booking, reminder check-in.
 
 ---
@@ -79,6 +90,7 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
 | PDF | barryvdh/laravel-dompdf |
 | Gambar | intervention/image 4 |
 | Grafik | Chart.js 4 |
+| Export Excel | OOXML `.xlsx` via `ZipArchive` (tanpa dependency tambahan) |
 | WhatsApp | Fonnte API |
 | Database | MySQL 8 |
 
@@ -207,6 +219,19 @@ FONNTE_TOKEN=xxxxxxxxxxxxxxxxxxxx
 
 4. Pastikan device WhatsApp berstatus **connected** di dashboard Fonnte.
 
+### Email form kontak
+
+Form kontak mengirim ke `MAIL_FROM_ADDRESS`. Default `.env.example` memakai `MAIL_MAILER=log`, jadi pesan tercatat di `storage/logs/laravel.log`. Untuk pengiriman nyata, set SMTP:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS="no-reply@nusastay.id"
+```
+
 ### Konfigurasi booking
 
 Bisa diatur lewat `.env` (opsional):
@@ -306,12 +331,15 @@ php artisan storage:link
 ```
 app/
 ├── Http/Controllers/
-│   ├── Admin/               # Dashboard, hotel, kamar, booking, pembayaran, user
+│   ├── Admin/               # Dashboard, hotel, kamar, booking, pembayaran, review, user
 │   └── Front/               # Home, daftar hotel, checkout, my booking
+├── Http/Middleware/         # Role, SecurityHeaders
 ├── Livewire/
-│   ├── Admin/               # Tabel admin interaktif
-│   ├── Front/               # Search, availability, checkout wizard, my booking
+│   ├── Admin/               # Tabel admin interaktif (hotel, kamar, review, whatsapp log)
+│   ├── Front/               # Search, availability, checkout wizard, my booking, kontak
+│   ├── Concerns/            # AuthorizesAdmin (guard role tiap request)
 │   └── Forms/               # Form login
+├── Mail/                    # ContactMessageMail
 ├── Models/                  # Hotel, Room, RoomType, Booking, Payment, Review, User
 ├── Services/
 │   ├── AvailabilityService  # Cek ketersediaan kamar
@@ -344,6 +372,8 @@ php artisan test
 
 Test berjalan di SQLite in-memory, jadi tidak mengganggu database MySQL lokal.
 
+Suite mencakup fitur audit (timeline booking, moderasi review, kalender ketersediaan, form kontak), keamanan (XSS escaping, guard komponen admin, kepemilikan payment, rate limit, security headers), dan validitas export Excel.
+
 ---
 
 ## Keamanan
@@ -355,7 +385,13 @@ Test berjalan di SQLite in-memory, jadi tidak mengganggu database MySQL lokal.
   - Validasi dimensi gambar (anti decompression bomb) dan scan EXIF.
   - Scan PDF untuk `/JavaScript`, `/EmbeddedFile`, `/Launch`, dll., maksimal 50 halaman.
 - File disimpan di `storage/app/public/` (di luar document root) dengan permission `0640`.
-- CSRF protection, password hashing (bcrypt), dan role middleware untuk area admin.
+- **Guard komponen admin** — setiap komponen Livewire admin mengecek ulang role di `mount` dan `hydrate` (`AuthorizesAdmin`), sehingga snapshot customer tidak bisa memicu aksi admin meski middleware route sudah dilewati.
+- **Checkout anti-tampering** — properti `room`/`booking`/`payment` dikunci (`#[Locked]`), jumlah tamu/tanggal/telepon divalidasi ulang saat membayar, dan payment diverifikasi milik user yang login (selain itu `403`).
+- **Anti header injection** pada form kontak (menolak CRLF di nama/subjek) + rate limit 3 pesan/menit per IP.
+- **Whitelist kolom sort** pada tabel admin — mencegah injeksi `orderBy`.
+- **Security headers** global: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`.
+- **XSS** — output di-escape otomatis oleh Blade; input pengguna tidak dirender mentah (`{!! !!}` tidak dipakai di view user).
+- CSRF protection, password hashing (bcrypt via cast `hashed`), dan role middleware untuk area admin.
 - Session regeneration setelah login.
 
 > **Peringatan:** Jangan commit file `.env` atau token Fonnte ke repositori. Ganti kredensial seeder sebelum deploy ke production.
