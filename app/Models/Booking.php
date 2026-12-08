@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
 {
+    use Archivable;
+
     protected $table = 'tbl_bookings';
 
     protected $fillable = [
@@ -27,12 +30,12 @@ class Booking extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'id_user');
+        return $this->belongsTo(User::class, 'id_user')->withoutGlobalScope('archived');
     }
 
     public function room()
     {
-        return $this->belongsTo(Room::class, 'id_room');
+        return $this->belongsTo(Room::class, 'id_room')->withoutGlobalScope('archived');
     }
 
     public function payments()
@@ -48,11 +51,6 @@ class Booking extends Model
     public function latestPayment()
     {
         return $this->hasOne(Payment::class, 'id_booking')->latestOfMany();
-    }
-
-    public function scopeActive($query)
-    {
-        return $query->where('archived', 0);
     }
 
     public function isPending(): bool

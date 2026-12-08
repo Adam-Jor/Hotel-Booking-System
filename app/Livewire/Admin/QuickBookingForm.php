@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Hotel;
 use App\Models\Room;
 use App\Models\User;
+use App\Services\BookingService;
 use Illuminate\Support\Carbon;
 use Livewire\Component;
 
@@ -23,7 +24,7 @@ class QuickBookingForm extends Component
         $this->check_out = Carbon::tomorrow()->toDateString();
     }
 
-    public function save()
+    public function save(BookingService $bookings)
     {
         $this->validate([
             'customer_name' => ['required', 'string', 'max:120'],
@@ -47,7 +48,7 @@ class QuickBookingForm extends Component
             ]);
 
         Booking::create([
-            'booking_code' => 'BKG-'.str_pad((string) (Booking::max('id') + 1), 3, '0', STR_PAD_LEFT),
+            'booking_code' => $bookings->nextCode(),
             'id_user' => $user->id,
             'id_room' => $room->id,
             'customer_name' => $this->customer_name,

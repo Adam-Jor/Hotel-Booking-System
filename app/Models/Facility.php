@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use Illuminate\Database\Eloquent\Model;
 
 class Facility extends Model
 {
+    use Archivable;
+
     protected $table = 'tbl_facilities';
 
     protected $fillable = ['name', 'icon', 'archived'];

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Room extends Model
 {
+    use Archivable;
+
     protected $table = 'tbl_rooms';
 
     protected $fillable = [
@@ -31,12 +34,12 @@ class Room extends Model
 
     public function hotel()
     {
-        return $this->belongsTo(Hotel::class, 'id_hotel');
+        return $this->belongsTo(Hotel::class, 'id_hotel')->withoutGlobalScope('archived');
     }
 
     public function roomType()
     {
-        return $this->belongsTo(RoomType::class, 'id_room_type');
+        return $this->belongsTo(RoomType::class, 'id_room_type')->withoutGlobalScope('archived');
     }
 
     public function bookings()

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
 {
+    use Archivable;
+
     protected $table = 'tbl_reviews';
 
     protected $fillable = ['id_hotel', 'id_user', 'id_booking', 'rating', 'comment', 'archived'];

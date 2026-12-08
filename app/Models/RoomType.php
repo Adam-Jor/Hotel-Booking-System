@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class RoomType extends Model
 {
+    use Archivable;
+
     protected $table = 'tbl_room_types';
 
     protected $fillable = ['name', 'slug', 'description', 'capacity', 'archived'];

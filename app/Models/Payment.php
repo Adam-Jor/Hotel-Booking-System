@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
+    use Archivable;
+
     protected $table = 'tbl_payments';
 
     protected $fillable = [

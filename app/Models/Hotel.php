@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class Hotel extends Model
 {
+    use Archivable;
+
     protected $table = 'tbl_hotels';
 
     protected $fillable = [
