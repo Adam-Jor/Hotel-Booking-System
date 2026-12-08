@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-@section('subtitle', 'Overview for '.now()->format('F Y'))
+@section('subtitle', 'Overview for '.now()->translatedFormat('F Y'))
 
 @section('content')
     @php
@@ -109,7 +109,7 @@
                                     <select id="filter-month" name="month" class="field">
                                         @foreach (range(1, 12) as $value)
                                             <option value="{{ $value }}" @selected($month === $value)>
-                                                {{ \Illuminate\Support\Carbon::create($year, $value, 1)->format('F') }}
+                                                {{ \Illuminate\Support\Carbon::create($year, $value, 1)->translatedFormat('F') }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -193,7 +193,7 @@
                                     <p class="font-medium">{{ $booking->hotel_name }}</p>
                                     <p class="text-xs text-muted">{{ $booking->room?->roomType?->name }} · {{ $booking->room_number }}</p>
                                 </td>
-                                <td class="table-td whitespace-nowrap">{{ $booking->check_in_date->format('j M Y') }}</td>
+                                <td class="table-td whitespace-nowrap">{{ $booking->check_in_date->translatedFormat('j M Y') }}</td>
                                 <td class="table-td font-semibold whitespace-nowrap">Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}</td>
                                 <td class="table-td"><span class="badge {{ $statusBadge($booking->status) }}">{{ $booking->status_label }}</span></td>
                             </tr>

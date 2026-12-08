@@ -215,8 +215,8 @@
                 <p class="text-xs text-muted">{{ $room->city ?? $room->hotel->city }} · {{ $room->roomType->name }}</p>
             </div>
             <dl class="mt-4 space-y-2 border-t border-line pt-3 text-sm">
-                <div class="flex justify-between"><dt class="text-muted">Check-in</dt><dd class="font-semibold">{{ \Illuminate\Support\Carbon::parse($check_in)->format('j M Y') }}</dd></div>
-                <div class="flex justify-between"><dt class="text-muted">Check-out</dt><dd class="font-semibold">{{ \Illuminate\Support\Carbon::parse($check_out)->format('j M Y') }}</dd></div>
+                <div class="flex justify-between"><dt class="text-muted">Check-in</dt><dd class="font-semibold">{{ \Illuminate\Support\Carbon::parse($check_in)->translatedFormat('j M Y') }}</dd></div>
+                <div class="flex justify-between"><dt class="text-muted">Check-out</dt><dd class="font-semibold">{{ \Illuminate\Support\Carbon::parse($check_out)->translatedFormat('j M Y') }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Nights</dt><dd class="font-semibold">{{ $nights }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Guests</dt><dd class="font-semibold">{{ $guests }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Room price</dt><dd class="font-semibold">Rp {{ number_format((float) $room->price, 0, ',', '.') }}</dd></div>

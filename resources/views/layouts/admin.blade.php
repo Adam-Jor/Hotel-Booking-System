@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', $title ?? 'Dashboard') — NusaStay Admin</title>
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,7 +88,7 @@
                 <button @click="sidebar = true" class="rounded-control p-2 text-muted hover:bg-surface lg:hidden" aria-label="Open sidebar"><x-icon name="menu" class="h-5 w-5" /></button>
                 <div>
                     <h1 class="text-lg font-bold leading-tight">@yield('title', $title ?? 'Dashboard')</h1>
-                    <p class="text-xs text-muted">@yield('subtitle', $subtitle ?? now()->format('l, j F Y'))</p>
+                    <p class="text-xs text-muted">@yield('subtitle', $subtitle ?? now()->translatedFormat('l, j F Y'))</p>
                 </div>
                 <div class="ml-auto flex items-center gap-2">
                     <a href="{{ route('home') }}" wire:navigate class="hidden rounded-control border border-line px-3 py-2 text-sm font-semibold text-muted hover:bg-surface sm:inline-flex">View site</a>

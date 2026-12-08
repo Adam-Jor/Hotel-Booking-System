@@ -49,7 +49,7 @@
                                 <p class="text-xs text-muted">{{ $booking->room?->roomType?->name }} · {{ $booking->room?->room_number }}</p>
                             </td>
                             <td class="table-td whitespace-nowrap">
-                                {{ $booking->check_in_date->format('j M') }} → {{ $booking->check_out_date->format('j M Y') }}
+                                {{ $booking->check_in_date->translatedFormat('j M') }} → {{ $booking->check_out_date->translatedFormat('j M Y') }}
                                 <p class="text-xs text-muted">{{ $booking->total_nights }} nights · {{ $booking->guest_count }} guests</p>
                             </td>
                             <td class="table-td whitespace-nowrap font-semibold">Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}</td>
@@ -104,7 +104,7 @@
                 <div class="flex items-center justify-between border-b border-line px-5 py-4">
                     <div>
                         <h2 class="text-base font-bold">{{ $detail->booking_code }}</h2>
-                        <p class="text-xs text-muted">Created {{ $detail->created_at->format('j M Y H:i') }}</p>
+                        <p class="text-xs text-muted">Created {{ $detail->created_at->translatedFormat('j M Y H:i') }}</p>
                     </div>
                     <button type="button" wire:click="$set('detailId', null)" class="rounded p-1 text-muted hover:bg-surface"><x-icon name="x" class="h-5 w-5" /></button>
                 </div>
@@ -124,8 +124,8 @@
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-3">
-                        <div><p class="text-[11px] text-muted">Check-in</p><p class="text-sm font-semibold">{{ $detail->check_in_date->format('j M Y') }}</p></div>
-                        <div><p class="text-[11px] text-muted">Check-out</p><p class="text-sm font-semibold">{{ $detail->check_out_date->format('j M Y') }}</p></div>
+                        <div><p class="text-[11px] text-muted">Check-in</p><p class="text-sm font-semibold">{{ $detail->check_in_date->translatedFormat('j M Y') }}</p></div>
+                        <div><p class="text-[11px] text-muted">Check-out</p><p class="text-sm font-semibold">{{ $detail->check_out_date->translatedFormat('j M Y') }}</p></div>
                         <div><p class="text-[11px] text-muted">Total</p><p class="text-sm font-bold text-accent">Rp {{ number_format((float) $detail->total_price, 0, ',', '.') }}</p></div>
                     </div>
 
@@ -140,7 +140,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-control border border-line px-3 py-2 text-sm">
                                     <div>
                                         <p class="font-semibold">{{ $payment->method_label }} · Rp {{ number_format((float) $payment->amount, 0, ',', '.') }}</p>
-                                        <p class="text-xs text-muted">{{ $payment->reference_code }} · {{ $payment->created_at->format('j M Y H:i') }}</p>
+                                        <p class="text-xs text-muted">{{ $payment->reference_code }} · {{ $payment->created_at->translatedFormat('j M Y H:i') }}</p>
                                     </div>
                                     <div class="flex items-center gap-2">
                                         @if ($payment->proof_url)

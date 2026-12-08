@@ -41,7 +41,7 @@
             <td class="right">
                 <h1 style="font-size:22px;">INVOICE</h1>
                 <p style="margin-top:4px;"><strong>{{ $booking->booking_code }}</strong></p>
-                <p class="muted">Issued {{ $booking->created_at->format('j F Y') }}</p>
+                <p class="muted">Issued {{ $booking->created_at->translatedFormat('j F Y') }}</p>
                 <p style="margin-top:8px;">
                     @php
                         $badge = match ($booking->status) {
@@ -79,8 +79,8 @@
 
     <table class="section">
         <tr>
-            <td style="width:33%;"><p class="label">Check-in</p><p><strong>{{ $booking->check_in_date->format('D, j M Y') }}</strong></p><p class="muted">From 14:00</p></td>
-            <td style="width:33%;"><p class="label">Check-out</p><p><strong>{{ $booking->check_out_date->format('D, j M Y') }}</strong></p><p class="muted">Until 12:00</p></td>
+            <td style="width:33%;"><p class="label">Check-in</p><p><strong>{{ $booking->check_in_date->translatedFormat('D, j M Y') }}</strong></p><p class="muted">From 14:00</p></td>
+            <td style="width:33%;"><p class="label">Check-out</p><p><strong>{{ $booking->check_out_date->translatedFormat('D, j M Y') }}</strong></p><p class="muted">Until 12:00</p></td>
             <td style="width:34%;"><p class="label">Guests</p><p><strong>{{ $booking->guest_count }} {{ $booking->guest_count === 1 ? 'guest' : 'guests' }}</strong></p><p class="muted">{{ $booking->total_nights }} {{ $booking->total_nights === 1 ? 'night' : 'nights' }}</p></td>
         </tr>
     </table>
@@ -148,11 +148,11 @@
     @if ($booking->status === 'pending')
         <p class="note section">
             This booking is awaiting payment. The room is held until
-            {{ $booking->expires_at?->format('j M Y H:i') ?? 'the hold expires' }} WIB.
+            {{ $booking->expires_at?->translatedFormat('j M Y H:i') ?? 'the hold expires' }} WIB.
         </p>
     @elseif ($booking->status === 'cancelled')
         <p class="note section">
-            This booking was cancelled{{ $booking->cancelled_at ? ' on '.$booking->cancelled_at->format('j M Y') : '' }}.
+            This booking was cancelled{{ $booking->cancelled_at ? ' on '.$booking->cancelled_at->translatedFormat('j M Y') : '' }}.
             Reason: {{ $booking->cancel_reason ?: 'not specified' }}.
         </p>
     @endif

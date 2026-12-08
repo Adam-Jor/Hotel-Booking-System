@@ -5,7 +5,7 @@
             <p class="truncate text-sm font-bold">
                 {{ $hotels->total() }} {{ $hotels->total() === 1 ? 'hotel' : 'hotels' }}
             </p>
-            <p class="truncate text-xs text-muted">{{ \Illuminate\Support\Carbon::parse($check_in)->format('j M') }} – {{ \Illuminate\Support\Carbon::parse($check_out)->format('j M') }} · {{ $nights }} {{ $nights === 1 ? 'night' : 'nights' }} · {{ $guests }} {{ $guests === 1 ? 'guest' : 'guests' }}</p>
+            <p class="truncate text-xs text-muted">{{ \Illuminate\Support\Carbon::parse($check_in)->translatedFormat('j M') }} – {{ \Illuminate\Support\Carbon::parse($check_out)->translatedFormat('j M') }} · {{ $nights }} {{ $nights === 1 ? 'night' : 'nights' }} · {{ $guests }} {{ $guests === 1 ? 'guest' : 'guests' }}</p>
         </div>
 
         <div class="flex shrink-0 items-center gap-2">

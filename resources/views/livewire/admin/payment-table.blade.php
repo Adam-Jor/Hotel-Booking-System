@@ -44,7 +44,7 @@
                         <tr class="hover:bg-surface/60">
                             <td class="table-td">
                                 <p class="font-semibold">{{ $payment->reference_code }}</p>
-                                <p class="text-xs text-muted">{{ $payment->created_at->format('j M Y H:i') }}</p>
+                                <p class="text-xs text-muted">{{ $payment->created_at->translatedFormat('j M Y H:i') }}</p>
                             </td>
                             <td class="table-td">
                                 <p class="font-medium">{{ $payment->booking?->booking_code }}</p>
@@ -87,7 +87,7 @@
                                             <x-icon name="x" class="h-4 w-4" />
                                         </button>
                                     @else
-                                        <span class="text-[11px] text-muted">{{ $payment->verified_at?->format('j M') }}</span>
+                                        <span class="text-[11px] text-muted">{{ $payment->verified_at?->translatedFormat('j M') }}</span>
                                     @endif
                                 </div>
                             </td>

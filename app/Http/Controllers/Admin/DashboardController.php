@@ -127,7 +127,7 @@ class DashboardController
                 'value' => $totals->get($day, 0.0),
             ]);
 
-            $periodLabel = $start->format('F Y').' · daily revenue';
+            $periodLabel = $start->translatedFormat('F Y').' · daily revenue';
         } else {
             $start = Carbon::create($year, 1, 1)->startOfDay();
             $end = $start->copy()->addMonths($months - 1)->endOfMonth();
@@ -139,11 +139,11 @@ class DashboardController
                 ->map(fn ($rows) => (float) $rows->sum('amount'));
 
             $revenue = collect(range(1, $months))->map(fn ($index) => [
-                'label' => Carbon::create($year, $index, 1)->format('M'),
+                'label' => Carbon::create($year, $index, 1)->translatedFormat('M'),
                 'value' => $totals->get($index, 0.0),
             ]);
 
-            $periodLabel = 'January – '.Carbon::create($year, $months, 1)->format('F Y');
+            $periodLabel = Carbon::create($year, 1, 1)->translatedFormat('F').' – '.Carbon::create($year, $months, 1)->translatedFormat('F Y');
         }
 
         return [

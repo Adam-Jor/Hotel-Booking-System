@@ -1,8 +1,8 @@
 {
-    "name": "laravel/laravel",
+    "name": "nusastay/hotel-booking-system",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "NusaStay — hotel booking system built with Laravel 11, Livewire 3 and Tailwind CSS.",
+    "keywords": ["laravel", "livewire", "hotel", "booking"],
     "license": "MIT",
     "require": {
         "php": "^8.2",

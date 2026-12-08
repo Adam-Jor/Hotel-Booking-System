@@ -87,7 +87,7 @@
                                     <img src="{{ $review->user?->avatar_url }}" alt="" class="h-8 w-8 rounded-full object-cover">
                                     <div>
                                         <p class="text-sm font-semibold">{{ $review->user?->name }}</p>
-                                        <p class="text-[11px] text-muted">{{ $review->created_at->format('j M Y') }}</p>
+                                        <p class="text-[11px] text-muted">{{ $review->created_at->translatedFormat('j M Y') }}</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-0.5 text-accent">

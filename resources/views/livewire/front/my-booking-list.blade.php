@@ -46,7 +46,7 @@
                             </div>
 
                             <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                                <span class="inline-flex items-center gap-1.5 text-muted"><x-icon name="calendar" class="h-4 w-4" /> {{ $booking->check_in_date->format('j M Y') }} → {{ $booking->check_out_date->format('j M Y') }}</span>
+                                <span class="inline-flex items-center gap-1.5 text-muted"><x-icon name="calendar" class="h-4 w-4" /> {{ $booking->check_in_date->translatedFormat('j M Y') }} → {{ $booking->check_out_date->translatedFormat('j M Y') }}</span>
                                 <span class="text-muted">{{ $booking->total_nights }} {{ $booking->total_nights === 1 ? 'night' : 'nights' }} · {{ $booking->guest_count }} guests</span>
                                 <span class="font-bold text-accent">Rp {{ number_format((float) $booking->total_price, 0, ',', '.') }}</span>
                             </div>

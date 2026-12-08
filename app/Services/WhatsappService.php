@@ -66,7 +66,7 @@ class WhatsappService
     {
         $hotel = $booking->room?->hotel?->name ?? 'NusaStay';
         $type = $booking->room?->roomType?->name ?? 'Room';
-        $checkIn = $booking->check_in_date->format('j M Y');
+        $checkIn = $booking->check_in_date->translatedFormat('j M Y');
         $total = 'Rp '.number_format((float) $booking->total_price, 0, ',', '.');
 
         return match ($event) {
@@ -76,7 +76,7 @@ class WhatsappService
             'expired' => "Halo {$booking->customer_name}, booking {$booking->booking_code} di {$hotel} kedaluwarsa karena belum dibayar. Silakan buat booking baru.",
             'reminder' => "Halo {$booking->customer_name}, pengingat check-in besok di {$hotel} ({$type}). Kode booking: {$booking->booking_code}. Sampai jumpa.",
             'checkin' => "Halo {$booking->customer_name}, selamat datang! Check-in booking {$booking->booking_code} di {$hotel} ({$type}) hari ini ({$checkIn}). Selamat menginap!",
-            default => "Halo {$booking->customer_name}, booking {$booking->booking_code} di {$hotel} ({$type}) berhasil dibuat. Check-in: {$checkIn}. Total: {$total}. Status: {$booking->status_label}. Bayar sebelum ".optional($booking->expires_at)->format('j M Y H:i').' WIB.',
+            default => "Halo {$booking->customer_name}, booking {$booking->booking_code} di {$hotel} ({$type}) berhasil dibuat. Check-in: {$checkIn}. Total: {$total}. Status: {$booking->status_label}. Bayar sebelum ".optional($booking->expires_at)->translatedFormat('j M Y H:i').' WIB.',
         };
     }
 
