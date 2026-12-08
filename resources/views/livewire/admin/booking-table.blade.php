@@ -134,6 +134,24 @@
                     @endif
 
                     <div>
+                        <p class="text-sm font-bold">Status timeline</p>
+                        <ol class="mt-3 space-y-3 border-l border-line pl-4">
+                            @foreach ($detail->timeline as $step)
+                                <li class="relative">
+                                    <span class="absolute -left-[22px] top-1 flex h-3 w-3 items-center justify-center rounded-full {{ $step['done'] ? 'bg-emerald-500' : 'border border-line bg-white' }}"></span>
+                                    <p class="text-sm font-semibold {{ $step['done'] ? 'text-ink' : 'text-muted' }}">{{ $step['label'] }}</p>
+                                    <p class="text-xs text-muted">
+                                        {{ $step['at']?->translatedFormat('j M Y H:i') ?? 'Pending' }}
+                                        @if ($step['note'])
+                                            · {{ $step['note'] }}
+                                        @endif
+                                    </p>
+                                </li>
+                            @endforeach
+                        </ol>
+                    </div>
+
+                    <div>
                         <p class="text-sm font-bold">Payments</p>
                         <div class="mt-2 space-y-2">
                             @forelse ($detail->payments as $payment)

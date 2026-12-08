@@ -78,4 +78,48 @@ class Booking extends Model
     {
         return ucfirst($this->status);
     }
+
+    /**
+     * Derived status timeline: created -> payment -> stay -> closed.
+     *
+     * @return array<int, array{label: string, at: ?\Illuminate\Support\Carbon, done: bool, note: ?string}>
+     */
+    public function getTimelineAttribute(): array
+    {
+        $paid = $this->payments->firstWhere('status', 'paid');
+
+        return [
+            [
+                'label' => 'Booking created',
+                'at' => $this->created_at,
+                'done' => true,
+                'note' => $this->expires_at && $this->status === 'pending' ? 'Pay before '.$this->expires_at->translatedFormat('j M Y H:i').' WIB' : null,
+            ],
+            [
+                'label' => 'Payment verified',
+                'at' => $paid?->verified_at,
+                'done' => $paid !== null,
+                'note' => $paid?->method_label,
+            ],
+            [
+                'label' => 'Stay completed',
+                'at' => $this->status === 'completed' ? $this->check_out_date->endOfDay() : null,
+                'done' => $this->status === 'completed',
+                'note' => 'Check-out '.$this->check_out_date->translatedFormat('j M Y'),
+            ],
+            $this->status === 'cancelled'
+                ? [
+                    'label' => 'Booking cancelled',
+                    'at' => $this->cancelled_at,
+                    'done' => true,
+                    'note' => $this->cancel_reason ? ucfirst(str_replace('_', ' ', $this->cancel_reason)) : null,
+                ]
+                : [
+                    'label' => 'Booking cancelled',
+                    'at' => null,
+                    'done' => false,
+                    'note' => null,
+                ],
+        ];
+    }
 }
