@@ -7,7 +7,7 @@
     <title>@yield('title', $title ?? 'NusaStay — Hotels across Indonesia')</title>
     <meta name="description" content="@yield('meta', 'Find and book hotels across Indonesia. Compare rooms, prices and availability in one place.')">
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('img/favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
