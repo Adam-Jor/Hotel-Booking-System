@@ -1,26 +1,26 @@
 <div class="space-y-5">
     <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_340px] md:items-start lg:grid-cols-[minmax(0,1fr)_360px]">
     <div class="rounded-card border border-line bg-white p-4">
-        <p class="mb-3 text-sm font-bold">Select your dates</p>
-        <div class="grid grid-cols-2 gap-3 xl:grid-cols-[1fr_1fr_auto_auto] xl:items-end">
-            <div>
+        <div class="mb-3 flex items-center justify-between gap-2">
+            <p class="text-sm font-bold">Select your dates</p>
+            <span class="shrink-0 rounded-control bg-surface px-2.5 py-1 text-xs text-muted"><span class="font-bold text-ink">{{ $nights }}</span> {{ $nights === 1 ? 'night' : 'nights' }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div class="min-w-0">
                 <p class="label">Check-in</p>
-                <input wire:model.live="check_in" type="date" min="{{ now()->toDateString() }}" class="field">
+                <input wire:model.live="check_in" type="date" min="{{ now()->toDateString() }}" class="field w-full">
             </div>
-            <div>
+            <div class="min-w-0">
                 <p class="label">Check-out</p>
-                <input wire:model.live="check_out" type="date" min="{{ now()->addDay()->toDateString() }}" class="field">
+                <input wire:model.live="check_out" type="date" min="{{ now()->addDay()->toDateString() }}" class="field w-full">
             </div>
-            <div>
+            <div class="col-span-2 min-w-0">
                 <p class="label">Guests</p>
-                <select wire:model.live="guests" class="field">
+                <select wire:model.live="guests" class="field w-full">
                     @for ($i = 1; $i <= 6; $i++)
-                        <option value="{{ $i }}">{{ $i }}</option>
+                        <option value="{{ $i }}">{{ $i }} {{ $i === 1 ? 'guest' : 'guests' }}</option>
                     @endfor
                 </select>
-            </div>
-            <div class="rounded-control bg-surface px-3 py-2.5 text-sm">
-                <span class="font-bold">{{ $nights }}</span> <span class="text-muted">{{ $nights === 1 ? 'night' : 'nights' }}</span>
             </div>
         </div>
         <p class="mt-2 text-xs text-muted" wire:loading>Checking availability…</p>
