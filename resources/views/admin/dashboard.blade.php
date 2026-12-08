@@ -59,7 +59,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <a href="{{ route('admin.revenue.export', ['mode' => $mode, 'months' => $months, 'month' => $month, 'year' => $year]) }}"
                        class="inline-flex h-9 items-center gap-1.5 rounded-control border border-line px-3 text-xs font-semibold text-muted transition-colors hover:border-brand-300 hover:text-brand-700">
-                        <x-icon name="download" class="h-3.5 w-3.5" /> Export CSV
+                        <x-icon name="download" class="h-3.5 w-3.5" /> Export Excel
                     </a>
 
                     <div class="relative">
