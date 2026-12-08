@@ -14,6 +14,7 @@ class UserTable extends Component
     use AuthorizesAdmin;
 
     public string $search = '';
+    public string $view = 'active';
     public string $role = '';
 
     public bool $showModal = false;
@@ -27,6 +28,7 @@ class UserTable extends Component
     public int $status = 1;
 
     public function updatedSearch(): void { $this->resetPage(); }
+    public function updatedView(): void { $this->resetPage(); }
     public function updatedRole(): void { $this->resetPage(); }
 
     public function create(): void
@@ -106,6 +108,12 @@ class UserTable extends Component
         $this->dispatch('toast', message: 'User archived.');
     }
 
+    public function restore(int $id): void
+    {
+        User::withArchived()->where('id', $id)->update(['archived' => 0]);
+        $this->dispatch('toast', message: 'User restored.');
+    }
+
     public function resetForm(): void
     {
         $this->reset(['editingId', 'name', 'username', 'email', 'phone', 'password', 'formRole', 'status']);
@@ -116,8 +124,8 @@ class UserTable extends Component
 
     public function render()
     {
-        $users = User::where('archived', 0)
-            ->withCount('bookings')
+        $users = User::withCount('bookings')
+            ->when($this->view === 'archived', fn ($q) => $q->withArchived()->where('archived', 1), fn ($q) => $q->where('archived', 0))
             ->when($this->search, fn ($q) => $q->where(function ($q) {
                 $q->where('name', 'like', "%{$this->search}%")
                     ->orWhere('username', 'like', "%{$this->search}%")

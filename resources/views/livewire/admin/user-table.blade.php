@@ -8,6 +8,10 @@
                     <option value="admin">Admin</option>
                     <option value="customer">Customer</option>
                 </select>
+                <div class="inline-flex overflow-hidden rounded-control border border-line text-xs font-semibold">
+                    <button type="button" wire:click="$set('view','active')" class="px-3 py-2 {{ $view === 'active' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Active</button>
+                    <button type="button" wire:click="$set('view','archived')" class="px-3 py-2 {{ $view === 'archived' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Archived</button>
+                </div>
             </div>
             <button type="button" wire:click="create" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Add user</button>
         </div>
@@ -51,20 +55,26 @@
                             </td>
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
-                                    <button type="button" wire:click="edit({{ $user->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600" title="Edit">
-                                        <x-icon name="pencil" class="h-4 w-4" />
-                                    </button>
-                                    <button type="button" wire:click="toggleStatus({{ $user->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600" title="{{ $user->status ? 'Deactivate' : 'Activate' }}">
-                                        <x-icon name="{{ $user->status ? 'x' : 'check' }}" class="h-4 w-4" />
-                                    </button>
-                                    <button type="button" wire:click="archive({{ $user->id }})" wire:confirm="Archive this user? Their booking history stays intact." class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600" title="Archive">
-                                        <x-icon name="trash" class="h-4 w-4" />
-                                    </button>
+                                    @if ($view === 'active')
+                                        <button type="button" wire:click="edit({{ $user->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600" title="Edit">
+                                            <x-icon name="pencil" class="h-4 w-4" />
+                                        </button>
+                                        <button type="button" wire:click="toggleStatus({{ $user->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600" title="{{ $user->status ? 'Deactivate' : 'Activate' }}">
+                                            <x-icon name="{{ $user->status ? 'x' : 'check' }}" class="h-4 w-4" />
+                                        </button>
+                                        <button type="button" wire:click="archive({{ $user->id }})" wire:confirm="Archive this user? Their booking history stays intact." class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600" title="Archive">
+                                            <x-icon name="trash" class="h-4 w-4" />
+                                        </button>
+                                    @else
+                                        <button type="button" wire:click="restore({{ $user->id }})" wire:confirm="Restore this user?" class="rounded p-1.5 text-muted hover:bg-emerald-50 hover:text-emerald-600" title="Restore">
+                                            <x-icon name="check" class="h-4 w-4" />
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">No users found.</td></tr>
+                        <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-muted">{{ $view === 'archived' ? 'No archived users.' : 'No users found.' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

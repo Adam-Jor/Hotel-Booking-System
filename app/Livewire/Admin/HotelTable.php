@@ -15,6 +15,7 @@ class HotelTable extends Component
     use AuthorizesAdmin;
 
     public string $search = '';
+    public string $view = 'active';
     public string $sortBy = 'name';
     public string $sortDir = 'asc';
 
@@ -30,6 +31,11 @@ class HotelTable extends Component
     public ?string $existingImg = null;
 
     public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedView(): void
     {
         $this->resetPage();
     }
@@ -108,6 +114,12 @@ class HotelTable extends Component
         $this->dispatch('toast', message: 'Hotel archived.');
     }
 
+    public function restore(int $id): void
+    {
+        Hotel::withArchived()->where('id', $id)->update(['archived' => 0]);
+        $this->dispatch('toast', message: 'Hotel restored.');
+    }
+
     public function resetForm(): void
     {
         $this->reset(['editingId', 'name', 'city', 'address', 'star_rating', 'description', 'status', 'img', 'existingImg']);
@@ -122,7 +134,7 @@ class HotelTable extends Component
         $sortDir = $this->sortDir === 'desc' ? 'desc' : 'asc';
 
         $hotels = Hotel::withCount('rooms')
-            ->where('archived', 0)
+            ->when($this->view === 'archived', fn ($q) => $q->withArchived()->where('archived', 1), fn ($q) => $q->where('archived', 0))
             ->when($this->search, fn ($q) => $q->where(function ($q) {
                 $q->where('name', 'like', "%{$this->search}%")->orWhere('city', 'like', "%{$this->search}%");
             }))

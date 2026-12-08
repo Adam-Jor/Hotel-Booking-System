@@ -17,6 +17,7 @@ class RoomTable extends Component
     use AuthorizesAdmin;
 
     public string $search = '';
+    public string $view = 'active';
     public string $statusFilter = '';
     public ?int $hotelFilter = null;
 
@@ -32,6 +33,7 @@ class RoomTable extends Component
     public ?string $existingImg = null;
 
     public function updatedSearch(): void { $this->resetPage(); }
+    public function updatedView(): void { $this->resetPage(); }
     public function updatedStatusFilter(): void { $this->resetPage(); }
     public function updatedHotelFilter(): void { $this->resetPage(); }
 
@@ -96,6 +98,12 @@ class RoomTable extends Component
         $this->dispatch('toast', message: 'Room archived.');
     }
 
+    public function restore(int $id): void
+    {
+        Room::withArchived()->where('id', $id)->update(['archived' => 0]);
+        $this->dispatch('toast', message: 'Room restored.');
+    }
+
     public function resetForm(): void
     {
         $this->reset(['editingId', 'hotel_id', 'room_type_id', 'room_number', 'price', 'description', 'status', 'img', 'existingImg']);
@@ -106,7 +114,7 @@ class RoomTable extends Component
     public function render()
     {
         $rooms = Room::with('hotel', 'roomType')
-            ->where('archived', 0)
+            ->when($this->view === 'archived', fn ($q) => $q->withArchived()->where('archived', 1), fn ($q) => $q->where('archived', 0))
             ->when($this->search, fn ($q) => $q->where(function ($q) {
                 $q->where('room_number', 'like', "%{$this->search}%")
                     ->orWhereHas('hotel', fn ($q) => $q->where('name', 'like', "%{$this->search}%"));

@@ -14,6 +14,7 @@ class RoomTypeTable extends Component
     use AuthorizesAdmin;
 
     public string $search = '';
+    public string $view = 'active';
     public bool $showModal = false;
     public ?int $editingId = null;
     public string $name = '';
@@ -21,6 +22,11 @@ class RoomTypeTable extends Component
     public string $description = '';
 
     public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedView(): void
     {
         $this->resetPage();
     }
@@ -70,6 +76,12 @@ class RoomTypeTable extends Component
         $this->dispatch('toast', message: 'Room type archived.');
     }
 
+    public function restore(int $id): void
+    {
+        RoomType::withArchived()->where('id', $id)->update(['archived' => 0]);
+        $this->dispatch('toast', message: 'Room type restored.');
+    }
+
     public function resetForm(): void
     {
         $this->reset(['editingId', 'name', 'capacity', 'description']);
@@ -80,7 +92,7 @@ class RoomTypeTable extends Component
     public function render()
     {
         $types = RoomType::withCount('rooms')
-            ->where('archived', 0)
+            ->when($this->view === 'archived', fn ($q) => $q->withArchived()->where('archived', 1), fn ($q) => $q->where('archived', 0))
             ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
             ->orderBy('name')
             ->paginate(10);

@@ -2,6 +2,10 @@
     <div class="rounded-card border border-line bg-white">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
             <input wire:model.live.debounce.400ms="search" type="text" placeholder="Search room type…" class="field w-full max-w-xs">
+            <div class="inline-flex overflow-hidden rounded-control border border-line text-xs font-semibold">
+                <button type="button" wire:click="$set('view','active')" class="px-3 py-2 {{ $view === 'active' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Active</button>
+                <button type="button" wire:click="$set('view','archived')" class="px-3 py-2 {{ $view === 'archived' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Archived</button>
+            </div>
             <button type="button" wire:click="create" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Add room type</button>
         </div>
 
@@ -25,13 +29,19 @@
                             <td class="table-td max-w-sm truncate text-muted">{{ $type->description }}</td>
                             <td class="table-td">
                                 <div class="flex justify-end gap-1">
-                                    <button type="button" wire:click="edit({{ $type->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600"><x-icon name="pencil" class="h-4 w-4" /></button>
-                                    <button type="button" wire:click="delete({{ $type->id }})" wire:confirm="Archive this room type?" class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600"><x-icon name="trash" class="h-4 w-4" /></button>
+                                    @if ($view === 'active')
+                                        <button type="button" wire:click="edit({{ $type->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600"><x-icon name="pencil" class="h-4 w-4" /></button>
+                                        <button type="button" wire:click="delete({{ $type->id }})" wire:confirm="Archive this room type?" class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600"><x-icon name="trash" class="h-4 w-4" /></button>
+                                    @else
+                                        <button type="button" wire:click="restore({{ $type->id }})" wire:confirm="Restore this room type?" class="rounded p-1.5 text-muted hover:bg-emerald-50 hover:text-emerald-600" title="Restore">
+                                            <x-icon name="check" class="h-4 w-4" />
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-muted">No room types yet.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-muted">{{ $view === 'archived' ? 'No archived room types.' : 'No room types yet.' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -14,6 +14,10 @@
                     <option value="available">Available</option>
                     <option value="maintenance">Maintenance</option>
                 </select>
+                <div class="inline-flex overflow-hidden rounded-control border border-line text-xs font-semibold">
+                    <button type="button" wire:click="$set('view','active')" class="px-3 py-2 {{ $view === 'active' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Active</button>
+                    <button type="button" wire:click="$set('view','archived')" class="px-3 py-2 {{ $view === 'archived' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Archived</button>
+                </div>
             </div>
             <button type="button" wire:click="create" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Add room</button>
         </div>
@@ -47,13 +51,19 @@
                             </td>
                             <td class="table-td">
                                 <div class="flex justify-end gap-1">
-                                    <button type="button" wire:click="edit({{ $room->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600"><x-icon name="pencil" class="h-4 w-4" /></button>
-                                    <button type="button" wire:click="delete({{ $room->id }})" wire:confirm="Archive this room?" class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600"><x-icon name="trash" class="h-4 w-4" /></button>
+                                    @if ($view === 'active')
+                                        <button type="button" wire:click="edit({{ $room->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600"><x-icon name="pencil" class="h-4 w-4" /></button>
+                                        <button type="button" wire:click="delete({{ $room->id }})" wire:confirm="Archive this room?" class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600"><x-icon name="trash" class="h-4 w-4" /></button>
+                                    @else
+                                        <button type="button" wire:click="restore({{ $room->id }})" wire:confirm="Restore this room?" class="rounded p-1.5 text-muted hover:bg-emerald-50 hover:text-emerald-600" title="Restore">
+                                            <x-icon name="check" class="h-4 w-4" />
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-muted">No rooms found.</td></tr>
+                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-muted">{{ $view === 'archived' ? 'No archived rooms.' : 'No rooms found.' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

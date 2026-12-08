@@ -5,6 +5,10 @@
                 <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input wire:model.live.debounce.400ms="search" type="text" placeholder="Search name or city…" class="field pl-9">
             </div>
+            <div class="inline-flex overflow-hidden rounded-control border border-line text-xs font-semibold">
+                <button type="button" wire:click="$set('view','active')" class="px-3 py-2 {{ $view === 'active' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Active</button>
+                <button type="button" wire:click="$set('view','archived')" class="px-3 py-2 {{ $view === 'archived' ? 'bg-brand-600 text-white' : 'text-muted hover:bg-surface' }}">Archived</button>
+            </div>
             <button type="button" wire:click="create" class="btn-primary">
                 <x-icon name="plus" class="h-4 w-4" /> Add hotel
             </button>
@@ -48,17 +52,23 @@
                             </td>
                             <td class="table-td">
                                 <div class="flex justify-end gap-1">
-                                    <button type="button" wire:click="edit({{ $hotel->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600" title="Edit">
-                                        <x-icon name="pencil" class="h-4 w-4" />
-                                    </button>
-                                    <button type="button" wire:click="delete({{ $hotel->id }})" wire:confirm="Archive this hotel?" class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600" title="Archive">
-                                        <x-icon name="trash" class="h-4 w-4" />
-                                    </button>
+                                    @if ($view === 'active')
+                                        <button type="button" wire:click="edit({{ $hotel->id }})" class="rounded p-1.5 text-muted hover:bg-surface hover:text-brand-600" title="Edit">
+                                            <x-icon name="pencil" class="h-4 w-4" />
+                                        </button>
+                                        <button type="button" wire:click="delete({{ $hotel->id }})" wire:confirm="Archive this hotel?" class="rounded p-1.5 text-muted hover:bg-red-50 hover:text-red-600" title="Archive">
+                                            <x-icon name="trash" class="h-4 w-4" />
+                                        </button>
+                                    @else
+                                        <button type="button" wire:click="restore({{ $hotel->id }})" wire:confirm="Restore this hotel?" class="rounded p-1.5 text-muted hover:bg-emerald-50 hover:text-emerald-600" title="Restore">
+                                            <x-icon name="check" class="h-4 w-4" />
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-muted">No hotels found.</td></tr>
+                        <tr><td colspan="6" class="px-4 py-10 text-center text-sm text-muted">{{ $view === 'archived' ? 'No archived hotels.' : 'No hotels found.' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
