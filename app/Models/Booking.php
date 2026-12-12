@@ -28,6 +28,16 @@ class Booking extends Model
         'price_per_night' => 'decimal:0',
     ];
 
+    public function setCheckInDateAttribute($value): void
+    {
+        $this->attributes['check_in_date'] = $value ? \Illuminate\Support\Carbon::parse($value)->toDateString() : null;
+    }
+
+    public function setCheckOutDateAttribute($value): void
+    {
+        $this->attributes['check_out_date'] = $value ? \Illuminate\Support\Carbon::parse($value)->toDateString() : null;
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class, 'id_user')->withoutGlobalScope('archived');

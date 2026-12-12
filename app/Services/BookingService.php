@@ -144,9 +144,7 @@ class BookingService
 
     public function nextCode(): string
     {
-        $max = (int) Booking::withoutGlobalScope('archived')->max('id');
-
-        return 'BKG-'.str_pad((string) ($max + 1), 3, '0', STR_PAD_LEFT);
+        return 'BKG-'.now()->format('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
     }
 
     public function referenceCode(): string
