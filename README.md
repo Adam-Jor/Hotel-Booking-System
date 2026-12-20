@@ -38,7 +38,6 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
   - Cash di front desk (dicatat admin).
 - **Upload bukti pembayaran aman** — validasi MIME, magic bytes, dimensi gambar, scan EXIF, dan scan PDF berbahaya.
 - **Invoice PDF** yang bisa diunduh setelah pembayaran diverifikasi.
-- **Riwayat transaksi** — invoice/bukti transaksi tersimpan otomatis saat booking dibayar (nomor invoice, nominal, metode, tanggal bayar, file PDF), bisa diunduh ulang kapan saja.
 - **Pembatalan booking** oleh customer.
 - **Review & rating** setelah masa inap selesai (`completed`).
 - **Notifikasi WhatsApp** otomatis (via Fonnte) untuk status booking.
@@ -46,6 +45,7 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
 - **Timeline status booking** — visual alur `dibuat → pembayaran → inap → selesai` di halaman pesanan.
 - **Badge pesanan aktif** di navigasi (jumlah booking `pending`/`draft`).
 - **Form kontak** dengan proteksi anti-spam (honeypot + rate limit).
+- **Halaman About** — cerita singkat dan nilai NusaStay, tertaut dari navigasi dan footer.
 - **Halaman error kustom** untuk 403, 404, dan 500.
 - **Show/hide password** pada login & register.
 
@@ -87,7 +87,7 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
 | Frontend interaktif | Livewire 3 + Volt |
 | Autentikasi | Laravel Breeze (Livewire) |
 | Styling | Tailwind CSS 3 |
-| Build tool | Vite 5 |
+| Build tool | Vite 6 |
 | PDF | barryvdh/laravel-dompdf |
 | Gambar | intervention/image 4 |
 | Grafik | Chart.js 4 |

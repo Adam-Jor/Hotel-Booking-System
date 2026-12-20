@@ -14,13 +14,13 @@ use App\Http\Controllers\Front\ClassicBookingController;
 use App\Http\Controllers\Front\FrontHotelController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\MyBookingController;
-use App\Http\Controllers\Front\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/hotels', [FrontHotelController::class, 'index'])->name('hotels.index');
 Route::get('/hotels/{hotel:slug}', [FrontHotelController::class, 'show'])->name('hotels.show');
 Route::view('/contact', 'front.contact')->name('contact');
+Route::view('/about', 'front.about')->name('about');
 
 // Classic Blade MPA baseline routes for Livewire vs full-reload benchmark
 Route::get('/classic/hotels', [ClassicBookingController::class, 'hotels'])->name('classic.hotels.index');
@@ -37,8 +37,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/classic/checkout', [ClassicBookingController::class, 'checkout'])->name('classic.checkout');
     Route::post('/classic/checkout', [ClassicBookingController::class, 'checkoutPost'])->name('classic.checkout.post');
     Route::get('/my-bookings', [MyBookingController::class, 'index'])->name('my-bookings');
-    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions');
-    Route::get('/transactions/{invoice}/receipt', [TransactionController::class, 'receipt'])->name('transactions.receipt');
     Route::get('/bookings/{booking}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');
 
     Route::view('profile', 'profile')->name('profile');

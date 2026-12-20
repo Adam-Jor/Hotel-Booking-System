@@ -40,9 +40,8 @@
             </td>
             <td class="right">
                 <h1 style="font-size:22px;">INVOICE</h1>
-                <p style="margin-top:4px;"><strong>{{ ($invoice ?? null)?->invoice_number ?? $booking->booking_code }}</strong></p>
-                <p class="muted">Booking {{ $booking->booking_code }}</p>
-                <p class="muted">Issued {{ (($invoice ?? null)?->paid_at ?? $booking->created_at)->translatedFormat('j F Y') }}</p>
+                <p style="margin-top:4px;"><strong>{{ $booking->booking_code }}</strong></p>
+                <p class="muted">Issued {{ $booking->created_at->translatedFormat('j F Y') }}</p>
                 <p style="margin-top:8px;">
                     @php
                         $badge = match ($booking->status) {

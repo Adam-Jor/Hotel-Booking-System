@@ -57,15 +57,15 @@
                             <span class="ml-1 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-bold text-accent">{{ $myPendingBookings }}</span>
                         @endif
                     </a>
-                    <a href="{{ route('transactions') }}"
-                       wire:navigate
-                       class="rounded-control px-3 py-2 text-sm font-semibold transition-colors
-                              {{ request()->routeIs('transactions*')
-                                  ? 'bg-brand-50 text-brand-700'
-                                  : 'hover:bg-surface' }}">
-                        Transactions
-                    </a>
                 @endauth
+                <a href="{{ route('about') }}"
+                   wire:navigate
+                   class="rounded-control px-3 py-2 text-sm font-semibold transition-colors
+                          {{ request()->routeIs('about')
+                              ? 'bg-brand-50 text-brand-700'
+                              : 'hover:bg-surface' }}">
+                    About
+                </a>
                 <a href="{{ route('contact') }}"
                    wire:navigate
                    class="rounded-control px-3 py-2 text-sm font-semibold transition-colors
@@ -114,11 +114,6 @@
                                    wire:navigate
                                    class="block px-4 py-2 text-sm font-medium text-ink hover:bg-surface">
                                     My bookings
-                                </a>
-                                <a href="{{ route('transactions') }}"
-                                   wire:navigate
-                                   class="block px-4 py-2 text-sm font-medium text-ink hover:bg-surface">
-                                    Transactions
                                 </a>
                                 <a href="{{ route('profile') }}"
                                    wire:navigate
@@ -196,12 +191,6 @@
                             <span class="ml-1 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-bold text-accent">{{ $myPendingBookings }}</span>
                         @endif
                     </a>
-                    <a href="{{ route('transactions') }}"
-                       wire:navigate
-                       @click="mobileMenu = false"
-                       class="block rounded-control px-3 py-2 text-base font-semibold text-ink hover:bg-surface">
-                        Transactions
-                    </a>
                     <a href="{{ route('profile') }}"
                        wire:navigate
                        @click="mobileMenu = false"
@@ -239,6 +228,12 @@
                         Register
                     </a>
                 @endauth
+                <a href="{{ route('about') }}"
+                   wire:navigate
+                   @click="mobileMenu = false"
+                   class="block rounded-control px-3 py-2 text-base font-semibold text-ink hover:bg-surface">
+                    About
+                </a>
                 <a href="{{ route('contact') }}"
                    wire:navigate
                    @click="mobileMenu = false"
@@ -278,6 +273,7 @@
             <div>
                 <p class="text-sm font-semibold">Support</p>
                 <ul class="mt-3 space-y-2 text-sm text-white/70">
+                    <li><a href="{{ route('about') }}" wire:navigate class="hover:text-white">About NusaStay</a></li>
                     <li>Help centre</li>
                     <li>Booking policy</li>
                     <li>Cancellation</li>
