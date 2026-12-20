@@ -175,7 +175,7 @@
                                 <input type="file" wire:model="proof" accept=".jpg,.jpeg,.png,.pdf" class="field py-2">
                                 @error('proof') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                 <div wire:loading wire:target="proof" class="mt-2 text-xs text-muted">Uploading…</div>
-                                @if ($proof && ! str_ends_with(strtolower($proof->getClientOriginalName()), '.pdf'))
+                                @if ($proof && $proof->isPreviewable() && str_starts_with((string) $proof->getMimeType(), 'image/'))
                                     <img src="{{ $proof->temporaryUrl() }}" alt="Proof preview" class="mt-2 h-32 rounded-control object-cover">
                                 @endif
                                 <button type="button" wire:click="uploadProof" class="btn-primary mt-3" wire:loading.attr="disabled">Upload proof</button>

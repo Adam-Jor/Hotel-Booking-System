@@ -16,11 +16,11 @@ class BookingController
         return view('admin.bookings.index');
     }
 
-    public function invoice(Booking $booking, InvoiceService $invoice)
+    public function invoice(Booking $booking, InvoiceService $invoices)
     {
         $this->authorize('view', $booking);
 
-        return $invoice->download($booking);
+        return $invoices->download($invoices->ensureFor($booking));
     }
 
     public function resendWhatsapp(Booking $booking)

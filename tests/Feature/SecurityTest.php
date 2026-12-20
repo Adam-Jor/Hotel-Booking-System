@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\HotelTable;
+use App\Livewire\Admin\RoomTable;
 use App\Livewire\Front\CheckoutWizard;
 use App\Livewire\Front\ContactForm;
 use App\Mail\ContactMessageMail;
@@ -14,6 +15,7 @@ use App\Models\RoomType;
 use App\Models\User;
 use App\Services\PaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
@@ -157,5 +159,51 @@ class SecurityTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    public function test_checkout_wizard_rejects_spoofed_jpg_without_preview_crash(): void
+    {
+        $this->actingAs($this->customer);
+
+        Livewire::test(CheckoutWizard::class, ['room' => $this->room])
+            ->set('check_in', now()->addDay()->toDateString())
+            ->set('check_out', now()->addDays(2)->toDateString())
+            ->set('guests', 1)
+            ->set('customer_name', $this->customer->name)
+            ->set('phone', '6281234567890')
+            ->set('payment_method', 'bank_transfer')
+            ->call('pay')
+            ->assertSet('step', 4)
+            ->set('proof', UploadedFile::fake()->createWithContent('bukti_palsu.jpg', 'NOT A REAL JPEG'))
+            ->call('uploadProof')
+            ->assertHasErrors(['proof']);
+    }
+
+    public function test_admin_can_create_edit_and_archive_room(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(RoomTable::class)
+            ->set('hotel_id', $this->hotel->id)
+            ->set('room_type_id', $this->room->id_room_type)
+            ->set('room_number', '999')
+            ->set('price', '1900000')
+            ->set('status', 'available')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $created = Room::where('room_number', '999')->firstOrFail();
+        $this->assertSame($this->hotel->id, $created->id_hotel);
+        $this->assertSame($this->room->id_room_type, $created->id_room_type);
+
+        Livewire::test(RoomTable::class)
+            ->call('edit', $created->id)
+            ->set('price', '1950000')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->call('delete', $created->id);
+
+        $this->assertSame('1950000', (string) $created->fresh()->price);
+        $this->assertTrue((bool) Room::withArchived()->findOrFail($created->id)->archived);
     }
 }

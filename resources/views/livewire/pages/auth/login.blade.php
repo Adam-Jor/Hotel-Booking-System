@@ -35,7 +35,7 @@ new #[Layout('layouts.guest')] class extends Component
         <div>
             <label for="login" class="label">Email or username <span class="text-accent">*</span></label>
             <input wire:model="form.login" id="login" type="text" name="login" required autofocus autocomplete="username"
-                   placeholder="you@example.com or username" class="field">
+                   placeholder="nama@gmail.com or username" class="field">
             <x-input-error :messages="$errors->get('form.login')" class="mt-1.5" />
         </div>
 

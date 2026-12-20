@@ -27,7 +27,14 @@ class SendWhatsappNotification implements ShouldQueue
         $booking = Booking::with('user', 'room.hotel', 'room.roomType')->find($this->bookingId);
 
         if ($booking) {
-            $whatsapp->send($booking, $this->event);
+            try {
+                $whatsapp->send($booking, $this->event);
+            } catch (\Throwable $e) {
+                // On sync queue, don't crash the user's checkout request if Fonnte is offline (already logged).
+                if (config('queue.default') !== 'sync') {
+                    throw $e;
+                }
+            }
         }
     }
 }

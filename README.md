@@ -38,6 +38,7 @@ Aplikasi booking hotel berbasis **Laravel 11** + **Livewire 3** untuk pasar Indo
   - Cash di front desk (dicatat admin).
 - **Upload bukti pembayaran aman** — validasi MIME, magic bytes, dimensi gambar, scan EXIF, dan scan PDF berbahaya.
 - **Invoice PDF** yang bisa diunduh setelah pembayaran diverifikasi.
+- **Riwayat transaksi** — invoice/bukti transaksi tersimpan otomatis saat booking dibayar (nomor invoice, nominal, metode, tanggal bayar, file PDF), bisa diunduh ulang kapan saja.
 - **Pembatalan booking** oleh customer.
 - **Review & rating** setelah masa inap selesai (`completed`).
 - **Notifikasi WhatsApp** otomatis (via Fonnte) untuk status booking.

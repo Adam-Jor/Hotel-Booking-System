@@ -69,7 +69,9 @@ class RoomTable extends Component
             'img' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        unset($data['img']);
+        $data['id_hotel'] = $data['hotel_id'];
+        $data['id_room_type'] = $data['room_type_id'];
+        unset($data['hotel_id'], $data['room_type_id'], $data['img']);
 
         if ($this->img) {
             $data['img_url'] = $images->store($this->img, 'rooms');

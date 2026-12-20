@@ -131,8 +131,8 @@
                             </select>
                         </div>
                     </div>
-                    @if ($img || $existingImg)
-                        <img src="{{ $img ? $img->temporaryUrl() : asset($existingImg) }}" alt="Preview" class="h-32 w-full rounded-control object-cover">
+                    @if (($img && $img->isPreviewable()) || $existingImg)
+                        <img src="{{ ($img && $img->isPreviewable()) ? $img->temporaryUrl() : asset($existingImg) }}" alt="Preview" class="h-32 w-full rounded-control object-cover">
                     @endif
 
                     <div class="flex justify-end gap-2 border-t border-line pt-4">
